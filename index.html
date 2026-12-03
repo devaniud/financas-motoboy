@@ -1091,6 +1091,52 @@
     .dash-card{ padding:12px; }
   }
 
+  /* =========================================================
+     FOTO DE PERFIL + MURAL DOS DESEJOS
+     ========================================================= */
+  .home-greeting{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .home-avatar{
+    width:44px; height:44px; border-radius:50%; flex-shrink:0;
+    background:var(--surface-2); border:1px solid var(--border);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:22px; color:var(--accent);
+    cursor:pointer;
+  }
+  .perfil-avatar{ cursor:pointer; }
+  .perfil-avatar, .home-avatar{ overflow:hidden; }
+  .perfil-avatar img, .home-avatar img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .perfil-photo-actions{ display:flex; gap:8px; padding:12px 20px 0 20px; }
+
+  .wish-list{ display:flex; flex-direction:column; gap:14px; }
+  .wish-card{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    overflow:hidden;
+  }
+  .wish-img{ display:block; width:100%; height:140px; object-fit:cover; background:var(--surface-2); }
+  .wish-body{ padding:14px 16px; }
+  .wish-top{ display:flex; justify-content:space-between; align-items:baseline; gap:10px; margin-bottom:8px; }
+  .wish-name{ font-size:14.5px; font-weight:600; min-width:0; word-break:break-word; }
+  .wish-edit{
+    background:none; border:none; color:var(--text-muted); font-family:inherit;
+    font-size:12px; cursor:pointer; padding:0; flex-shrink:0;
+  }
+  .wish-amounts{ font-size:13px; margin-bottom:9px; }
+  .wish-amounts .cur{ font-weight:700; color:var(--text); }
+  .wish-amounts .tgt{ color:var(--text-muted); }
+  .wish-preview{
+    display:none; width:100%; height:130px; object-fit:cover;
+    border-radius:10px; margin-bottom:8px; background:var(--surface-2);
+  }
+  .wish-photo-row{ display:flex; gap:8px; }
+  .wish-photo-row .goal-adjust-btn{ flex:1; }
+  .btn-delete{
+    width:100%; margin-top:10px; background:none; color:var(--danger);
+    border:1px solid rgba(225,72,72,0.35); border-radius:10px; padding:12px 0;
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13.5px; cursor:pointer;
+  }
+
 </style>
 </head>
 <body>
@@ -1157,8 +1203,11 @@
 
     <div id="viewHome" class="view-section">
       <div class="home-greeting">
-        <div class="home-greeting-hi" id="homeGreetingHi">Boa estrada 👋</div>
-        <div class="home-greeting-title">Seu dia na estrada</div>
+        <div>
+          <div class="home-greeting-hi" id="homeGreetingHi">Boa estrada 👋</div>
+          <div class="home-greeting-title">Seu dia na estrada</div>
+        </div>
+        <div class="home-avatar" id="homeAvatar">🏍</div>
       </div>
       <div class="day-goal-card" id="dayGoalCard" style="margin-top:10px;">
         <div class="day-goal-title">Já posso ir pra casa?</div>
@@ -1182,8 +1231,8 @@
           <div class="work-timer-status" id="workTimerStatus">Parado</div>
         </div>
         <div class="work-timer-metrics">
-          <div class="work-timer-metric"><span class="k">Valor/h líquido</span><span class="v" id="workTimerHourly">R$ 0,00</span></div>
-          <div class="work-timer-metric"><span class="k">Líquido hoje</span><span class="v" id="workTimerNet">R$ 0,00</span></div>
+          <div class="work-timer-metric"><span class="k">Valor/h bruto</span><span class="v" id="workTimerHourly">R$ 0,00</span></div>
+          <div class="work-timer-metric"><span class="k">Bruto hoje</span><span class="v" id="workTimerNet">R$ 0,00</span></div>
         </div>
         <div class="work-timer-actions">
           <button type="button" class="work-timer-btn primary" id="workTimerStart">▶ Iniciar trabalho</button>
@@ -1231,6 +1280,14 @@
       </div>
 
       <div class="goals" id="homeGoals" style="padding-top:22px;"></div>
+
+      <div class="home-quick-list" style="padding-top:22px;">
+        <div class="home-section-head">
+          <div class="section-title">Mural dos Desejos</div>
+          <button type="button" class="home-link" id="btnNovoDesejo">+ Novo</button>
+        </div>
+        <div id="homeMural"></div>
+      </div>
     </div>
 
     <div id="viewDashboard" class="view-section" style="display:none;">
@@ -1339,6 +1396,11 @@
           <div class="perfil-id-moto" id="perfilIdMoto">Moto não informada</div>
         </div>
       </div>
+      <div class="perfil-photo-actions">
+        <button type="button" class="goal-adjust-btn" id="btnPerfilFoto">📷 Adicionar foto</button>
+        <button type="button" class="goal-adjust-btn" id="btnPerfilFotoRemover" style="display:none;">Remover foto</button>
+      </div>
+      <input type="file" id="perfilFotoInput" accept="image/*" style="display:none;">
 
       <div class="perfil-card">
         <div class="perfil-card-title">Seus dados</div>
@@ -1526,6 +1588,60 @@
     <div class="sheet-actions">
       <button class="btn-cancel" id="btnEconomyCancel">Cancelar</button>
       <button class="btn-save" id="btnEconomyConfirm">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="desejoOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="desejoSheetTitle">Novo desejo</div>
+
+    <div class="field">
+      <label>O que você quer conquistar?</label>
+      <input type="text" class="text-input" id="desejoNomeInput" placeholder="Ex: Câmera DJI Osmo 360 II" maxlength="60" autocomplete="off">
+    </div>
+
+    <div class="field">
+      <label>Valor do desejo</label>
+      <input type="number" inputmode="decimal" class="amount-input" id="desejoValorInput" placeholder="R$ 0,00" step="0.01" min="0">
+    </div>
+
+    <div class="field">
+      <label>Já guardei (opcional)</label>
+      <input type="number" inputmode="decimal" class="amount-input" id="desejoGuardadoInput" placeholder="R$ 0,00" step="0.01" min="0">
+    </div>
+
+    <div class="field">
+      <label>Foto (opcional)</label>
+      <img class="wish-preview" id="desejoFotoPreview" alt="">
+      <div class="wish-photo-row">
+        <button type="button" class="goal-adjust-btn" id="desejoFotoBtn">📷 Adicionar foto</button>
+        <button type="button" class="goal-adjust-btn" id="desejoFotoRemove" style="display:none;">Remover</button>
+      </div>
+      <input type="file" id="desejoFotoInput" accept="image/*" style="display:none;">
+    </div>
+
+    <div class="sheet-actions">
+      <button class="btn-cancel" id="btnDesejoCancel">Cancelar</button>
+      <button class="btn-save" id="btnDesejoSave">Salvar desejo</button>
+    </div>
+    <button type="button" class="btn-delete" id="btnDesejoDel" style="display:none;">Excluir desejo</button>
+    <div class="lock-error" id="desejoError" style="margin-top:8px;"></div>
+  </div>
+</div>
+
+<div class="overlay" id="desejoAdjustOverlay">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-title" id="desejoAdjustTitle">Guardar no desejo</div>
+    <div class="field">
+      <label>Valor</label>
+      <input type="number" inputmode="decimal" class="amount-input" id="desejoAdjustInput" placeholder="R$ 0,00" step="0.01" min="0">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-cancel" id="btnDesejoAdjustCancel">Cancelar</button>
+      <button class="btn-save" id="btnDesejoAdjustConfirm">Confirmar</button>
     </div>
   </div>
 </div>
@@ -1751,7 +1867,12 @@ let sheetType = null;
 let selectedTag = null;
 let storageOk = true;
 let metas = { faturamento: 0, economia: 0, economiaAtual: 0, metaDiaria: 0 };
-let perfilData = { nome: '', moto: '' };
+let perfilData = { nome: '', moto: '', foto: '' };
+let desejos = [];
+let editingDesejoId = null;
+let desejoFotoTemp = '';
+let desejoAdjustId = null;
+let desejoAdjustMode = 'add';
 let debts = [];
 let debtsViewDate = new Date();
 let debtTipoSelected = 'fixa';
@@ -1948,21 +2069,20 @@ function renderWorkTimer(justStopped){
   const seconds = currentWorkSeconds();
   const start = startOfPeriod('dia');
   const todayEntries = entries.filter(e => new Date(e.date) >= start);
-  const ganhos = todayEntries.filter(e => e.type === 'ganho').reduce((sum,e)=>sum+e.value,0);
-  const gastos = todayEntries.filter(e => e.type === 'gasto').reduce((sum,e)=>sum+e.value,0);
-  const liquido = ganhos - gastos;
+  // valor/hora BRUTO: só os ganhos do dia (sem descontar gastos)
+  const bruto = todayEntries.filter(e => e.type === 'ganho').reduce((sum,e)=>sum+e.value,0);
   const hours = seconds / 3600;
-  const hourly = hours > 0 ? liquido / hours : 0;
+  const hourly = hours > 0 ? bruto / hours : 0;
   timeEl.textContent = formatWorkTime(seconds);
   $('workTimerStatus').textContent = workTimer.running ? '● Trabalhando' : (seconds > 0 ? 'Pausado' : 'Parado');
   $('workTimerStatus').className = 'work-timer-status' + (workTimer.running ? ' active' : '');
   $('workTimerHourly').textContent = fmt(hourly);
-  $('workTimerNet').textContent = fmt(liquido);
+  $('workTimerNet').textContent = fmt(bruto);
   $('workTimerStart').style.display = workTimer.running ? 'none' : 'block';
   $('workTimerPause').style.display = workTimer.running ? 'block' : 'none';
   $('workTimerStop').style.display = seconds > 0 ? 'block' : 'none';
   if(justStopped){
-    $('workTimerNote').textContent = 'Jornada encerrada. Seu valor/h foi calculado com o líquido de hoje.';
+    $('workTimerNote').textContent = 'Jornada encerrada. Seu valor/h foi calculado com o faturamento bruto de hoje.';
   } else if(workTimer.running){
     $('workTimerNote').textContent = 'Cronômetro ativo. Você pode pausar sem perder o tempo já contabilizado.';
   } else if(seconds > 0){
@@ -2106,6 +2226,7 @@ function renderHome(){
   const saud = hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   const primeiroNome = (perfilData.nome || '').trim().split(/\s+/)[0];
   $('homeGreetingHi').textContent = saud + (primeiroNome ? ', ' + primeiroNome : '') + ' 👋';
+  paintAvatar($('homeAvatar'));
   $('homeHeroValue').textContent = fmt(liquido);
   $('homeHeroValue').className = 'dash-hero-value ' + (liquido >= 0 ? 'positive' : 'negative');
   $('homeTotalGanhos').textContent = fmt(ganhos);
@@ -2138,6 +2259,7 @@ function renderHome(){
   renderWorkTimer();
   renderHomeDebts();
   renderHomeGoals();
+  renderMural();
 }
 
 // próximas dívidas não pagas (mês atual + próximo mês), da mais próxima pra mais distante; atrasadas aparecem primeiro
@@ -2248,12 +2370,70 @@ function renderPerfilAcesso(){
   $('perfilCodigoAcesso').textContent = code || 'não registrado';
 }
 
+// ===== FOTO DE PERFIL =====
+function validDataImage(src){
+  return typeof src === 'string' && src.indexOf('data:image/') === 0;
+}
+
+// desenha a foto (ou a inicial do nome / 🏍) dentro de um elemento de avatar
+function paintAvatar(el){
+  if(!el) return;
+  el.textContent = '';
+  if(validDataImage(perfilData.foto)){
+    const img = document.createElement('img');
+    img.alt = 'Foto de perfil';
+    img.src = perfilData.foto;
+    el.appendChild(img);
+  } else {
+    const nome = (perfilData.nome || '').trim();
+    el.textContent = nome ? nome.charAt(0).toUpperCase() : '🏍';
+  }
+}
+
+// reduz a imagem escolhida (pra não pesar no banco). square=true corta no centro em quadrado.
+function resizeImage(file, maxSize, square, quality){
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('leitura falhou'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('imagem inválida'));
+      img.onload = () => {
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if(square){
+          const side = Math.min(img.width, img.height);
+          sx = Math.round((img.width - side) / 2);
+          sy = Math.round((img.height - side) / 2);
+          sw = side; sh = side;
+        }
+        const scale = Math.min(1, maxSize / Math.max(sw, sh));
+        const w = Math.max(1, Math.round(sw * scale));
+        const h = Math.max(1, Math.round(sh * scale));
+        const canvas = document.createElement('canvas');
+        canvas.width = w; canvas.height = h;
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#1F2328';
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, w, h);
+        try{
+          resolve(canvas.toDataURL('image/jpeg', quality || 0.82));
+        }catch(err){ reject(err); }
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 function renderPerfilId(){
   const nome = (perfilData.nome || '').trim();
   const moto = (perfilData.moto || '').trim();
   $('perfilIdName').textContent = nome || 'Motoboy';
   $('perfilIdMoto').textContent = moto || 'Moto não informada';
-  $('perfilAvatar').textContent = nome ? nome.charAt(0).toUpperCase() : '🏍';
+  paintAvatar($('perfilAvatar'));
+  const temFoto = validDataImage(perfilData.foto);
+  $('btnPerfilFoto').textContent = temFoto ? '📷 Trocar foto' : '📷 Adicionar foto';
+  $('btnPerfilFotoRemover').style.display = temFoto ? 'block' : 'none';
 }
 
 function renderPerfilStats(){
@@ -2285,10 +2465,16 @@ function perfilChanged(){
     }
   }, 250);
 }
+// como o perfil agora carrega a foto (arquivo maior), o texto é salvo só depois que a pessoa para de digitar
+let perfilPersistTimer = null;
+function persistPerfilSoon(){
+  clearTimeout(perfilPersistTimer);
+  perfilPersistTimer = setTimeout(persistPerfil, 700);
+}
 function bindPerfilText(inputId, key){
   $(inputId).addEventListener('input', () => {
     perfilData[key] = $(inputId).value.trim();
-    persistPerfil();
+    persistPerfilSoon();
     renderPerfilId();
     perfilChanged();
   });
@@ -2305,6 +2491,34 @@ bindPerfilText('perfilMotoInput', 'moto');
 bindPerfilMeta('perfilMetaDiaria', 'metaDiaria');
 bindPerfilMeta('perfilMetaMensal', 'faturamento');
 bindPerfilMeta('perfilMetaEconomia', 'economia');
+
+// escolher / trocar / remover foto de perfil
+$('btnPerfilFoto').onclick = () => $('perfilFotoInput').click();
+$('perfilAvatar').onclick = () => $('perfilFotoInput').click();
+$('homeAvatar').onclick = () => switchView('perfil');
+$('perfilFotoInput').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  try{
+    perfilData.foto = await resizeImage(file, 256, true, 0.82);
+    clearTimeout(perfilPersistTimer);
+    persistPerfil();
+    renderPerfilId();
+    paintAvatar($('homeAvatar'));
+    perfilChanged();
+  }catch(err){
+    alert('Não consegui usar essa foto. Tenta outra.');
+  }
+});
+$('btnPerfilFotoRemover').onclick = () => {
+  perfilData.foto = '';
+  clearTimeout(perfilPersistTimer);
+  persistPerfil();
+  renderPerfilId();
+  paintAvatar($('homeAvatar'));
+  perfilChanged();
+};
 
 $('homeVerTudo').onclick = () => switchView('entries');
 $('homeVerDividas').onclick = () => switchView('dividas');
@@ -2704,6 +2918,177 @@ function renderGoals(){
   bindGoalButtons(box);
 }
 
+// ===== MURAL DOS DESEJOS =====
+function renderMural(){
+  const box = $('homeMural');
+  if(!box) return;
+  if(desejos.length === 0){
+    box.innerHTML = `<div class="home-empty">Coloque aqui aquilo que você está juntando dinheiro pra conquistar — uma câmera, uma moto, uma viagem. Toque em "+ Novo" pra começar.</div>`;
+    return;
+  }
+  box.innerHTML = '<div class="wish-list">' + desejos.map(d => {
+    const pct = d.valor > 0 ? Math.min(100, Math.round((d.guardado / d.valor) * 100)) : 0;
+    const falta = Math.max(0, d.valor - d.guardado);
+    const done = pct >= 100;
+    return `<div class="wish-card">
+      ${validDataImage(d.foto) ? `<img class="wish-img" alt="" data-wid="${escapeHtml(d.id)}">` : ''}
+      <div class="wish-body">
+        <div class="wish-top">
+          <div class="wish-name">${escapeHtml(d.nome)}</div>
+          <button type="button" class="wish-edit" data-id="${escapeHtml(d.id)}">Editar</button>
+        </div>
+        <div class="wish-amounts"><span class="cur">${fmt(d.guardado)}</span> <span class="tgt">/ ${fmt(d.valor)}</span></div>
+        <div class="goal-track"><div class="goal-fill" style="width:${pct}%; background:${done ? 'var(--accent)' : '#C77DFF'}"></div></div>
+        <div class="goal-adjust-row">
+          <button type="button" class="goal-adjust-btn js-wish-minus" data-id="${escapeHtml(d.id)}">− Retirar</button>
+          <button type="button" class="goal-adjust-btn js-wish-plus" data-id="${escapeHtml(d.id)}">+ Guardar</button>
+        </div>
+        <div class="goal-note">${done ? 'Conquistado! 🎉' : pct + '% · falta ' + fmt(falta)}</div>
+      </div>
+    </div>`;
+  }).join('') + '</div>';
+
+  box.querySelectorAll('.wish-img').forEach(img => {
+    const d = desejos.find(x => x.id === img.dataset.wid);
+    if(d && validDataImage(d.foto)) img.src = d.foto;
+  });
+  box.querySelectorAll('.wish-edit').forEach(b => b.onclick = () => {
+    const d = desejos.find(x => x.id === b.dataset.id);
+    if(d) openDesejoSheet(d);
+  });
+  box.querySelectorAll('.js-wish-plus').forEach(b => b.onclick = () => openDesejoAdjust(b.dataset.id, 'add'));
+  box.querySelectorAll('.js-wish-minus').forEach(b => b.onclick = () => openDesejoAdjust(b.dataset.id, 'sub'));
+}
+
+function paintDesejoPreview(){
+  const img = $('desejoFotoPreview');
+  if(validDataImage(desejoFotoTemp)){
+    img.src = desejoFotoTemp;
+    img.style.display = 'block';
+    $('desejoFotoRemove').style.display = 'block';
+    $('desejoFotoBtn').textContent = '📷 Trocar foto';
+  } else {
+    img.removeAttribute('src');
+    img.style.display = 'none';
+    $('desejoFotoRemove').style.display = 'none';
+    $('desejoFotoBtn').textContent = '📷 Adicionar foto';
+  }
+}
+
+function openDesejoSheet(d){
+  editingDesejoId = d ? d.id : null;
+  desejoFotoTemp = d ? (d.foto || '') : '';
+  $('desejoSheetTitle').textContent = d ? 'Editar desejo' : 'Novo desejo';
+  $('desejoNomeInput').value = d ? d.nome : '';
+  $('desejoValorInput').value = d ? d.valor : '';
+  $('desejoGuardadoInput').value = (d && d.guardado) ? d.guardado : '';
+  $('desejoError').textContent = '';
+  $('btnDesejoDel').style.display = d ? 'block' : 'none';
+  paintDesejoPreview();
+  $('desejoOverlay').classList.add('open');
+  const sheet = $('desejoOverlay').querySelector('.sheet');
+  if(sheet) sheet.scrollTop = 0;
+}
+
+function closeDesejoSheet(){
+  editingDesejoId = null;
+  desejoFotoTemp = '';
+  $('desejoOverlay').classList.remove('open');
+}
+
+$('btnNovoDesejo').onclick = () => openDesejoSheet();
+$('btnDesejoCancel').onclick = closeDesejoSheet;
+$('desejoOverlay').onclick = (e) => { if(e.target === $('desejoOverlay')) closeDesejoSheet(); };
+
+$('desejoFotoBtn').onclick = () => $('desejoFotoInput').click();
+$('desejoFotoRemove').onclick = () => { desejoFotoTemp = ''; paintDesejoPreview(); };
+$('desejoFotoInput').addEventListener('change', async (e) => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  try{
+    desejoFotoTemp = await resizeImage(file, 640, false, 0.78);
+    paintDesejoPreview();
+  }catch(err){
+    $('desejoError').textContent = 'Não consegui usar essa foto. Tenta outra.';
+  }
+});
+
+$('btnDesejoSave').onclick = async () => {
+  const nome = $('desejoNomeInput').value.trim();
+  const valor = parseFloat($('desejoValorInput').value);
+  const guardado = Math.max(0, parseFloat($('desejoGuardadoInput').value) || 0);
+  if(!nome || !(valor > 0)){
+    $('desejoError').textContent = 'Preenche o nome e o valor do desejo.';
+    return;
+  }
+  const foto = validDataImage(desejoFotoTemp) ? desejoFotoTemp : '';
+  const btn = $('btnDesejoSave');
+  btn.disabled = true;
+  $('desejoError').textContent = '';
+  try{
+    if(editingDesejoId){
+      await sbUpdate('desejos', { id: editingDesejoId, license_key: licenseKey }, { nome, valor, guardado, foto: foto || null });
+      const d = desejos.find(x => x.id === editingDesejoId);
+      if(d) Object.assign(d, { nome, valor, guardado, foto });
+    } else {
+      const novo = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2,7),
+        nome, valor, guardado, foto,
+      };
+      await sbInsert('desejos', { id: novo.id, license_key: licenseKey, nome, valor, guardado, foto: foto || null });
+      desejos.push(novo);
+    }
+    closeDesejoSheet();
+    renderMural();
+  }catch(err){
+    $('desejoError').textContent = 'Não deu pra salvar agora. Confira sua internet e tente de novo.';
+  }finally{
+    btn.disabled = false;
+  }
+};
+
+$('btnDesejoDel').onclick = async () => {
+  if(!editingDesejoId) return;
+  if(!confirm('Excluir esse desejo do mural?')) return;
+  try{
+    await sbDelete('desejos', { id: editingDesejoId, license_key: licenseKey });
+    desejos = desejos.filter(x => x.id !== editingDesejoId);
+    closeDesejoSheet();
+    renderMural();
+  }catch(err){
+    $('desejoError').textContent = 'Não deu pra excluir agora. Confira sua internet e tente de novo.';
+  }
+};
+
+function openDesejoAdjust(id, mode){
+  desejoAdjustId = id;
+  desejoAdjustMode = mode;
+  $('desejoAdjustTitle').textContent = mode === 'add' ? 'Guardar no desejo' : 'Retirar do desejo';
+  $('desejoAdjustInput').value = '';
+  $('desejoAdjustOverlay').classList.add('open');
+}
+$('btnDesejoAdjustCancel').onclick = () => $('desejoAdjustOverlay').classList.remove('open');
+$('desejoAdjustOverlay').onclick = (e) => { if(e.target === $('desejoAdjustOverlay')) $('desejoAdjustOverlay').classList.remove('open'); };
+$('btnDesejoAdjustConfirm').onclick = async () => {
+  const val = parseFloat($('desejoAdjustInput').value);
+  if(!(val > 0)) return;
+  const d = desejos.find(x => x.id === desejoAdjustId);
+  if(!d) return;
+  const novo = desejoAdjustMode === 'add'
+    ? d.guardado + val
+    : Math.max(0, d.guardado - val);
+  const guardado = Math.round(novo * 100) / 100;
+  try{
+    await sbUpdate('desejos', { id: d.id, license_key: licenseKey }, { guardado });
+    d.guardado = guardado;
+    $('desejoAdjustOverlay').classList.remove('open');
+    renderMural();
+  }catch(err){
+    showStorageNotice();
+  }
+};
+
 function renderTrend(){
   const now = new Date();
   const months = [];
@@ -2748,19 +3133,30 @@ async function persist(){}
 
 async function load(){
   try{
-    const [entryRows, metaRows, perfilRows, debtRows] = await Promise.all([
+    const [entryRows, metaRows, perfilRows, debtRows, desejoRows] = await Promise.all([
       sbGet('entries', 'license_key=eq.' + encodeURIComponent(licenseKey) + '&order=date.desc'),
       sbGet('metas', 'license_key=eq.' + encodeURIComponent(licenseKey)),
       sbGet('perfil', 'license_key=eq.' + encodeURIComponent(licenseKey)),
       sbGet('debts', 'license_key=eq.' + encodeURIComponent(licenseKey)),
+      // o mural nunca derruba o resto do app: se der erro, só vem vazio
+      sbGet('desejos', 'license_key=eq.' + encodeURIComponent(licenseKey) + '&order=created_at.asc').catch(() => []),
     ]);
     entries = entryRows.map(r => ({ id:r.id, type:r.type, value:r.value, tag:r.tag, note:r.note || '', date:r.date }));
     metas = metaRows[0]
       ? { faturamento:metaRows[0].faturamento, economia:metaRows[0].economia, economiaAtual:metaRows[0].economia_atual, metaDiaria:metaRows[0].meta_diaria }
       : { faturamento: 0, economia: 0, economiaAtual: 0, metaDiaria: 0 };
-    perfilData = perfilRows[0] ? { nome: perfilRows[0].nome || '', moto: perfilRows[0].moto || '' } : { nome: '', moto: '' };
+    perfilData = perfilRows[0]
+      ? { nome: perfilRows[0].nome || '', moto: perfilRows[0].moto || '', foto: perfilRows[0].foto || '' }
+      : { nome: '', moto: '', foto: '' };
     debts = debtRows.map(rowToDebt);
     debts.forEach(d => { if(!d.frequencia) d.frequencia = 'mensal'; });
+    desejos = (desejoRows || []).map(r => ({
+      id: r.id,
+      nome: r.nome || '',
+      valor: Number(r.valor) || 0,
+      guardado: Number(r.guardado) || 0,
+      foto: r.foto || '',
+    }));
   }catch(err){
     storageOk = false;
     entries = [];
@@ -3497,213 +3893,6 @@ if('serviceWorker' in navigator){
     navigator.serviceWorker.register('sw.js').catch(function(){ /* falha silenciosa: app segue funcionando online normal */ });
   });
 }
-</script>
-<!-- ===== PISTACASH: Foto de perfil + Valor/h bruto + Mural dos Desejos =====
-     Cole este bloco inteiro no index.html, logo ANTES de </body> ===== -->
-<style>
-.perfil-avatar{overflow:hidden;background-size:cover;background-position:center;cursor:pointer}
-.foto-actions{display:flex;gap:8px;padding:10px 20px 0}
-.foto-actions .goal-adjust-btn{flex:none;padding:8px 14px}
-.wish-wrap{padding:22px 20px 8px}
-.wish-wrap .goal-card{margin-bottom:12px}
-.wish-name{color:var(--text)!important;font-weight:600;cursor:pointer}
-.wish-done{color:var(--accent)}
-</style>
-<script>
-(function(){
-  var perfilFoto = '', wishes = [], adj = null, editingWish = null;
-
-  /* ---------- 1) Valor/h BRUTO ---------- */
-  renderWorkTimer = function(justStopped){
-    var timeEl = $('workTimerTime'); if(!timeEl) return;
-    var today = workTimerDateKey();
-    if(workTimer.date !== today){ workTimer = {date:today,running:false,startedAt:null,accumulated:0}; saveWorkTimer(); }
-    var seconds = currentWorkSeconds(), start = startOfPeriod('dia');
-    var ganhos = entries.filter(function(e){ return e.type==='ganho' && new Date(e.date) >= start; })
-                        .reduce(function(s,e){ return s+e.value; }, 0);
-    var hours = seconds/3600, hourly = hours > 0 ? ganhos/hours : 0;
-    timeEl.textContent = formatWorkTime(seconds);
-    $('workTimerStatus').textContent = workTimer.running ? '● Trabalhando' : (seconds > 0 ? 'Pausado' : 'Parado');
-    $('workTimerStatus').className = 'work-timer-status' + (workTimer.running ? ' active' : '');
-    $('workTimerHourly').textContent = fmt(hourly);
-    $('workTimerNet').textContent = fmt(ganhos);
-    $('workTimerStart').style.display = workTimer.running ? 'none' : 'block';
-    $('workTimerPause').style.display = workTimer.running ? 'block' : 'none';
-    $('workTimerStop').style.display = seconds > 0 ? 'block' : 'none';
-    $('workTimerNote').textContent = justStopped ? 'Jornada encerrada. Valor/h calculado com seus ganhos brutos de hoje.'
-      : workTimer.running ? 'Cronômetro ativo. Você pode pausar sem perder o tempo já contabilizado.'
-      : seconds > 0 ? 'Jornada pausada. Continue quando voltar para a rua.'
-      : 'Cronometre sua jornada para descobrir quanto você fatura por hora.';
-  };
-  var ks = document.querySelectorAll('.work-timer-metric .k');
-  if(ks[0]) ks[0].textContent = 'Valor/h bruto';
-  if(ks[1]) ks[1].textContent = 'Ganhos hoje';
-
-  /* ---------- 2) Foto de perfil ---------- */
-  function applyAvatar(){
-    var av = $('perfilAvatar'); if(!av) return;
-    if(perfilFoto){ av.textContent = ''; av.style.backgroundImage = 'url(' + perfilFoto + ')'; }
-    else { av.style.backgroundImage = ''; }
-    var rm = $('btnFotoRemover'); if(rm) rm.style.display = perfilFoto ? 'inline-block' : 'none';
-  }
-  var _rpi = renderPerfilId;
-  renderPerfilId = function(){ _rpi(); applyAvatar(); };
-
-  async function saveFoto(){
-    try{
-      await sbUpsert('perfil', { license_key: licenseKey, nome: perfilData.nome || '', moto: perfilData.moto || '', foto: perfilFoto || null }, 'license_key');
-    }catch(err){ showStorageNotice(); }
-  }
-  function resizeImage(file, cb){
-    var fr = new FileReader();
-    fr.onload = function(){
-      var img = new Image();
-      img.onload = function(){
-        var S = 256, c = document.createElement('canvas'); c.width = c.height = S;
-        var m = Math.min(img.width, img.height), sx = (img.width-m)/2, sy = (img.height-m)/2;
-        c.getContext('2d').drawImage(img, sx, sy, m, m, 0, 0, S, S);
-        cb(c.toDataURL('image/jpeg', 0.82));
-      };
-      img.src = fr.result;
-    };
-    fr.readAsDataURL(file);
-  }
-  var idBox = document.querySelector('.perfil-id');
-  if(idBox){
-    var bar = document.createElement('div');
-    bar.className = 'foto-actions';
-    bar.innerHTML = '<button type="button" class="goal-adjust-btn" id="btnFotoEscolher">📷 Alterar foto</button>' +
-      '<button type="button" class="goal-adjust-btn" id="btnFotoRemover" style="display:none;">Remover</button>' +
-      '<input type="file" id="fotoInput" accept="image/*" style="display:none;">';
-    idBox.parentNode.insertBefore(bar, idBox.nextSibling);
-    var inp = $('fotoInput');
-    $('btnFotoEscolher').onclick = function(){ inp.click(); };
-    $('perfilAvatar').onclick = function(){ inp.click(); };
-    inp.onchange = function(){
-      var f = inp.files && inp.files[0]; if(!f) return;
-      resizeImage(f, function(data){ perfilFoto = data; applyAvatar(); saveFoto(); inp.value = ''; });
-    };
-    $('btnFotoRemover').onclick = function(){ perfilFoto = ''; applyAvatar(); saveFoto(); };
-  }
-
-  /* ---------- 3) Mural dos Desejos ---------- */
-  var home = $('viewHome');
-  var wrap = document.createElement('div');
-  wrap.className = 'wish-wrap'; wrap.id = 'wishWrap';
-  if(home) home.appendChild(wrap);
-
-  var ov = document.createElement('div');
-  ov.innerHTML =
-   '<div class="overlay" id="wishOverlay"><div class="sheet"><div class="sheet-handle"></div>' +
-   '<div class="sheet-title" id="wishTitle">Novo desejo</div>' +
-   '<div class="field"><label>O que você quer conquistar?</label><input type="text" class="text-input" id="wishNome" placeholder="Ex: Câmera DJI Osmo 360 II" maxlength="60"></div>' +
-   '<div class="field"><label>Valor do objetivo</label><input type="number" inputmode="decimal" class="amount-input" id="wishValor" placeholder="R$ 0,00" step="0.01" min="0"></div>' +
-   '<div class="field"><label>Já guardado</label><input type="number" inputmode="decimal" class="amount-input" id="wishGuardado" placeholder="R$ 0,00" step="0.01" min="0"></div>' +
-   '<div class="sheet-actions"><button class="btn-cancel" id="wishCancel">Cancelar</button><button class="btn-save" id="wishSave">Salvar</button></div>' +
-   '<div class="sheet-actions"><button class="btn-cancel" id="wishDelete" style="color:var(--danger);display:none;">Excluir desejo</button></div>' +
-   '<div class="lock-error" id="wishError" style="margin-top:8px;"></div></div></div>' +
-   '<div class="overlay" id="wishAdjOverlay"><div class="sheet"><div class="sheet-handle"></div>' +
-   '<div class="sheet-title" id="wishAdjTitle">Guardar</div>' +
-   '<div class="field"><label>Valor</label><input type="number" inputmode="decimal" class="amount-input" id="wishAdjValor" placeholder="R$ 0,00" step="0.01" min="0"></div>' +
-   '<div class="sheet-actions"><button class="btn-cancel" id="wishAdjCancel">Cancelar</button><button class="btn-save" id="wishAdjOk">Confirmar</button></div></div></div>';
-  while(ov.firstChild) document.body.appendChild(ov.firstChild);
-  function closeWish(){ $('wishOverlay').classList.remove('open'); $('wishAdjOverlay').classList.remove('open'); editingWish = null; adj = null; }
-
-  function renderWishes(){
-    var box = $('wishWrap'); if(!box) return;
-    var head = '<div class="home-section-head"><div class="section-title">Mural dos Desejos</div>' +
-               '<button type="button" class="home-link" id="wishNew">+ Novo desejo</button></div>';
-    if(!wishes.length){
-      box.innerHTML = head + '<div class="home-empty">Escolha um objetivo e acompanhe quanto já guardou.<br>Ex: Câmera DJI Osmo 360 II — R$ 4.000,00.</div>';
-      return;
-    }
-    box.innerHTML = head + wishes.map(function(w){
-      var pct = w.valor > 0 ? Math.min(100, Math.round(w.guardado / w.valor * 100)) : 0;
-      var falta = Math.max(0, w.valor - w.guardado);
-      return '<div class="goal-card" data-id="' + w.id + '">' +
-        '<div class="goal-top"><div class="goal-name wish-name" data-act="edit">✨ ' + escapeHtml(w.nome) + '</div>' +
-        '<div class="goal-amounts"><span class="cur">' + fmt(w.guardado) + '</span> <span class="tgt">/ ' + fmt(w.valor) + '</span></div></div>' +
-        '<div class="goal-track"><div class="goal-fill" style="width:' + pct + '%; background:' + (pct >= 100 ? 'var(--accent)' : '#C77DFF') + '"></div></div>' +
-        '<div class="goal-adjust-row"><button class="goal-adjust-btn" data-act="sub">− Retirar</button><button class="goal-adjust-btn" data-act="add">+ Guardar</button></div>' +
-        '<div class="goal-note' + (pct >= 100 ? ' wish-done' : '') + '">' + pct + '% · ' + (falta > 0 ? 'falta ' + fmt(falta) : 'conquistado! 🎉') + '</div></div>';
-    }).join('');
-  }
-  var _rh = renderHome;
-  renderHome = function(){ _rh(); renderWishes(); };
-
-  function openWish(w){
-    editingWish = w ? w.id : null;
-    $('wishTitle').textContent = w ? 'Editar desejo' : 'Novo desejo';
-    $('wishNome').value = w ? w.nome : '';
-    $('wishValor').value = w ? w.valor : '';
-    $('wishGuardado').value = w ? w.guardado : '';
-    $('wishDelete').style.display = w ? 'block' : 'none';
-    $('wishError').textContent = '';
-    $('wishOverlay').classList.add('open');
-  }
-  wrap.onclick = function(e){
-    if(e.target.id === 'wishNew'){ openWish(null); return; }
-    var card = e.target.closest('.goal-card'), act = e.target.getAttribute('data-act');
-    if(!card || !act) return;
-    var w = wishes.find(function(x){ return x.id === card.dataset.id; }); if(!w) return;
-    if(act === 'edit') openWish(w);
-    else { adj = { id:w.id, mode:act }; $('wishAdjTitle').textContent = act === 'add' ? 'Guardar para: ' + w.nome : 'Retirar de: ' + w.nome;
-           $('wishAdjValor').value = ''; $('wishAdjOverlay').classList.add('open'); }
-  };
-  $('wishCancel').onclick = closeWish;
-  $('wishAdjCancel').onclick = closeWish;
-  $('wishOverlay').onclick = function(e){ if(e.target === this) closeWish(); };
-  $('wishAdjOverlay').onclick = function(e){ if(e.target === this) closeWish(); };
-
-  $('wishSave').onclick = async function(){
-    var nome = $('wishNome').value.trim(), valor = parseFloat($('wishValor').value), g = parseFloat($('wishGuardado').value) || 0;
-    if(!nome || !(valor > 0)){ $('wishError').textContent = 'Preenche o nome e o valor do objetivo.'; return; }
-    var btn = $('wishSave'); btn.disabled = true;
-    try{
-      if(editingWish){
-        var patch = { nome:nome, valor:valor, guardado:Math.max(0,g) };
-        await sbUpdate('wishes', { id:editingWish, license_key:licenseKey }, patch);
-        Object.assign(wishes.find(function(x){ return x.id === editingWish; }), patch);
-      } else {
-        var w = { id: Date.now().toString(36) + Math.random().toString(36).slice(2,7), nome:nome, valor:valor, guardado:Math.max(0,g) };
-        await sbInsert('wishes', Object.assign({ license_key:licenseKey }, w));
-        wishes.push(w);
-      }
-      closeWish(); renderWishes();
-    }catch(err){ $('wishError').textContent = 'Não deu pra salvar agora. Confira a internet (e se o SQL do Supabase foi rodado).'; }
-    finally{ btn.disabled = false; }
-  };
-  $('wishDelete').onclick = async function(){
-    if(!editingWish || !confirm('Excluir esse desejo?')) return;
-    try{
-      await sbDelete('wishes', { id:editingWish, license_key:licenseKey });
-      wishes = wishes.filter(function(x){ return x.id !== editingWish; });
-      closeWish(); renderWishes();
-    }catch(err){ $('wishError').textContent = 'Não deu pra excluir agora.'; }
-  };
-  $('wishAdjOk').onclick = async function(){
-    var v = parseFloat($('wishAdjValor').value); if(!(v > 0) || !adj) return;
-    var w = wishes.find(function(x){ return x.id === adj.id; }); if(!w) return;
-    var novo = Math.max(0, w.guardado + (adj.mode === 'add' ? v : -v));
-    try{
-      await sbUpdate('wishes', { id:w.id, license_key:licenseKey }, { guardado:novo });
-      w.guardado = novo; closeWish(); renderWishes();
-    }catch(err){ showStorageNotice(); }
-  };
-
-  /* ---------- carregar foto + desejos ---------- */
-  async function fetchExtras(){
-    perfilFoto = ''; wishes = [];
-    var k = encodeURIComponent(licenseKey);
-    try{ var p = await sbGet('perfil', 'license_key=eq.' + k + '&select=foto'); perfilFoto = (p[0] && p[0].foto) || ''; }catch(err){}
-    try{ wishes = (await sbGet('wishes', 'license_key=eq.' + k + '&order=created_at.asc'))
-           .map(function(r){ return { id:r.id, nome:r.nome, valor:Number(r.valor), guardado:Number(r.guardado) }; }); }catch(err){}
-    applyAvatar(); renderWishes();
-  }
-  var _load = load;
-  load = async function(){ await _load(); fetchExtras(); };
-  if(licenseKey) fetchExtras();   // quando o app já abre logado
-})();
 </script>
 </body>
 </html>
